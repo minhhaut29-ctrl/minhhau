@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chi tiêu gia đình</title>
+<meta name="description" content="Ghi chép thu chi gia đình, dùng được khi mất mạng, đồng bộ giữa các thành viên.">
+<meta name="theme-color" content="#1f4e78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="dau">
+  <div class="ten-app">
+    <img src="icons/icon-192.png" alt="" width="32" height="32">
+    <div><strong>Chi tiêu gia đình</strong><span id="phien-ban" class="phu"></span></div>
+  </div>
+  <div class="dau-phai">
+    <button id="nut-cai-dat-app" class="nut nho" hidden>Cài ứng dụng</button>
+    <span id="trang-thai" class="trang-thai" title="Trạng thái lưu trữ"></span>
+  </div>
+</header>
+
+<nav class="tab" role="tablist">
+  <button data-tab="tong-quan" class="dang-chon">Tổng quan</button>
+  <button data-tab="giao-dich">Giao dịch</button>
+  <button data-tab="danh-muc">Danh mục &amp; hạn mức</button>
+  <button data-tab="nam">Tổng hợp năm</button>
+  <button data-tab="cai-dat">Đồng bộ &amp; dữ liệu</button>
+</nav>
+
+<main>
+<!-- ============================================================ TỔNG QUAN -->
+<section id="tong-quan" class="trang">
+  <div class="hang-dau">
+    <h2>Tổng quan tháng</h2>
+    <label>Tháng <input type="month" id="tq-thang"></label>
+  </div>
+  <div class="the-luoi" id="tq-the"></div>
+  <div id="tq-canh-bao"></div>
+  <div class="luoi-2">
+    <div class="khung"><h3>Thu và chi 12 tháng gần nhất</h3><div class="bieu-do"><canvas id="bd-thang"></canvas></div></div>
+    <div class="khung"><h3>Chi theo danh mục <span class="phu">(bấm để xem từng khoản)</span></h3><div id="tq-danh-muc"></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ GIAO DỊCH -->
+<section id="giao-dich" class="trang" hidden>
+  <div class="luoi-gd">
+    <form id="form-gd" class="khung" autocomplete="off">
+      <h3 id="gd-tieu-de">Thêm giao dịch</h3>
+      <div class="chon-loai" role="radiogroup">
+        <label><input type="radio" name="loai" value="Chi" checked><span>Khoản chi</span></label>
+        <label><input type="radio" name="loai" value="Thu"><span>Khoản thu</span></label>
+      </div>
+      <label>Ngày
+        <span class="hang-o"><input type="date" name="ngay" required><button type="button" class="nut nho" id="gd-hom-nay">Hôm nay</button></span>
+      </label>
+      <label>Số tiền (₫)
+        <input name="so_tien" inputmode="decimal" placeholder="vd: 150000, 150k, 1,5tr" required>
+        <small id="gd-xem-tien" class="phu">Gõ được 150k (nghìn), 1,5tr (triệu)</small>
+      </label>
+      <label>Danh mục <select name="danh_muc_id" required></select></label>
+      <label>Nội dung <input name="noi_dung" placeholder="vd: Đi chợ"></label>
+      <label>Người chi/nhận <input name="nguoi" list="ds-nguoi"></label>
+      <label>Hình thức <select name="hinh_thuc"></select></label>
+      <label>Ghi chú <input name="ghi_chu"></label>
+      <p id="gd-loi" class="loi" role="alert"></p>
+      <div class="hang-nut">
+        <button type="submit" class="nut chinh" id="gd-luu">Thêm mới</button>
+        <button type="button" class="nut" id="gd-moi">Nhập lại</button>
+        <button type="button" class="nut nguy" id="gd-xoa" hidden>Xóa</button>
+      </div>
+      <p id="gd-thong-tin" class="phu"></p>
+    </form>
+
+    <div class="khung">
+      <details id="khung-loc" open>
+        <summary><h3>Bộ lọc</h3></summary>
+        <div class="luoi-loc">
+          <label>Tháng <select id="loc-thang"></select></label>
+          <label>Từ ngày <input type="date" id="loc-tu"></label>
+          <label>Đến ngày <input type="date" id="loc-den"></label>
+          <label>Loại <select id="loc-loai"><option value="">Tất cả</option><option>Chi</option><option>Thu</option></select></label>
+          <label>Danh mục <select id="loc-dm"></select></label>
+          <label>Người <select id="loc-nguoi"></select></label>
+          <label>Hình thức <select id="loc-ht"></select></label>
+          <label>Tìm <input type="search" id="loc-tim" placeholder="nội dung, ghi chú…"></label>
+        </div>
+        <div class="hang-nut"><button class="nut nho" id="loc-xoa" type="button">Xóa bộ lọc</button>
+          <button class="nut nho" id="loc-xuat" type="button">Xuất danh sách này ra Excel</button></div>
+      </details>
+      <p id="gd-tong" class="tong-loc"></p>
+      <div class="cuon-bang"><table class="bang" id="bang-gd"><thead><tr>
+        <th>Ngày</th><th>Loại</th><th>Danh mục</th><th>Nội dung</th><th class="so">Số tiền</th><th>Người</th><th>Hình thức</th><th>Ghi chú</th>
+      </tr></thead><tbody></tbody></table></div>
+      <p class="phu">Bấm vào một dòng để sửa hoặc xóa.</p>
+    </div>
+  </div>
+  <datalist id="ds-nguoi"></datalist>
+</section>
+
+<!-- ============================================================ DANH MỤC -->
+<section id="danh-muc" class="trang" hidden>
+  <div class="luoi-gd">
+    <form id="form-dm" class="khung" autocomplete="off">
+      <h3 id="dm-tieu-de">Thêm danh mục</h3>
+      <label>Tên danh mục <input name="ten" required></label>
+      <label>Loại <select name="loai"><option>Chi</option><option>Thu</option></select></label>
+      <small id="dm-khoa-loai" class="phu" hidden></small>
+      <label>Hạn mức mỗi tháng (₫) <input name="han_muc" inputmode="decimal" placeholder="0 = không giới hạn"><small id="dm-xem-tien" class="phu"></small></label>
+      <p id="dm-loi" class="loi" role="alert"></p>
+      <div class="hang-nut">
+        <button type="submit" class="nut chinh" id="dm-luu">Thêm danh mục</button>
+        <button type="button" class="nut" id="dm-moi">Nhập lại</button>
+        <button type="button" class="nut nguy" id="dm-xoa" hidden>Xóa</button>
+      </div>
+      <p class="phu">Đổi tên danh mục thì các giao dịch cũ tự hiện tên mới. Không đổi được loại Thu/Chi khi danh mục đã có giao dịch.</p>
+    </form>
+    <div class="khung">
+      <div class="cuon-bang"><table class="bang" id="bang-dm"><thead><tr><th>Danh mục</th><th>Loại</th><th class="so">Hạn mức/tháng</th><th class="so">Số giao dịch</th></tr></thead><tbody></tbody></table></div>
+      <p id="dm-tong" class="tong-loc"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ NĂM -->
+<section id="nam" class="trang" hidden>
+  <div class="hang-dau"><h2>Tổng hợp thu chi theo năm</h2><label>Năm <select id="nam-chon"></select></label></div>
+  <div class="khung"><div class="bieu-do"><canvas id="bd-nam"></canvas></div></div>
+  <div class="khung cuon-bang"><table class="bang" id="bang-nam"><thead><tr><th>Tháng</th><th class="so">Thu</th><th class="so">Chi</th><th class="so">Số dư</th><th class="so">Lũy kế</th><th class="so">Tỷ lệ chi/thu</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+  <p class="phu">Số dư lũy kế cộng dồn từ tháng 1 của năm đang xem. Bấm một tháng để xem tổng quan tháng đó.</p></div>
+</section>
+
+<!-- ============================================================ CÀI ĐẶT -->
+<section id="cai-dat" class="trang" hidden>
+  <div class="luoi-2">
+    <div class="khung">
+      <h3>Đồng bộ giữa các thành viên</h3>
+      <div id="dong-bo"></div>
+    </div>
+    <div class="khung">
+      <h3>Tên của tôi</h3>
+      <p class="phu">Tự điền vào ô "Người chi/nhận" khi thêm giao dịch. Dữ liệu cũ đang ghi là "Chồng" và "Vợ", nên ghi giống vậy để lọc theo người cho đúng.</p>
+      <div class="hang-o"><input id="ten-toi" placeholder="vd: Chồng"><button class="nut" id="luu-ten">Lưu</button></div>
+    </div>
+    <div class="khung">
+      <h3>Nhập dữ liệu</h3>
+      <p class="phu">Dữ liệu trùng hệt (cùng ngày, loại, danh mục, nội dung, số tiền) sẽ tự bỏ qua, nên nhập lại nhiều lần cũng không bị nhân đôi.</p>
+      <div class="hang-nut cot">
+        <label class="nut"><input type="file" id="nhap-db" accept=".db,.sqlite" hidden>Nhập từ file chi_tieu.db (bản cũ trên máy tính)</label>
+        <label class="nut"><input type="file" id="nhap-excel" accept=".xlsx,.xls" hidden>Nhập từ Excel / Google Trang tính (.xlsx)</label>
+        <label class="nut"><input type="file" id="nhap-json" accept=".json" hidden>Khôi phục từ bản sao lưu (.json)</label>
+      </div>
+      <div id="ket-qua-nhap"></div>
+    </div>
+    <div class="khung">
+      <h3>Xuất và sao lưu</h3>
+      <div class="hang-nut cot">
+        <button class="nut" id="xuat-excel">Xuất toàn bộ ra Excel</button>
+        <button class="nut" id="sao-luu">Tải bản sao lưu (.json)</button>
+      </div>
+      <p class="phu" id="thong-ke-du-lieu"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="hop-thoai"><div id="hop-noi-dung"></div><form method="dialog" class="hang-nut"><button class="nut">Đóng</button></form></dialog>
+<div id="thong-bao" class="thong-bao" role="status" hidden></div>
+
+<script src="vendor/chart.umd.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
